@@ -1,0 +1,2 @@
+CRON_TZ=UTC
+0 6 * * * cd /chemin/vers/day-03 && ./backup.sh >> backup.log 2>&1
