@@ -3,6 +3,11 @@ package workshop;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
+import java.time.Clock;
+import java.time.Instant;
+import java.time.LocalDateTime;
+import java.time.ZoneOffset;
+
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -62,5 +67,15 @@ class WorkshopTest {
             var current = events.get(i).timestamp();
             assertFalse(current.isBefore(previous));
         }
+    }
+
+    @Test
+    void shouldUseInjectedClockForEventTimestamps() {
+        Clock fixedClock = Clock.fixed(Instant.parse("2026-12-07T07:45:37Z"), ZoneOffset.UTC);
+        var timedWorkshop = new Workshop(fixedClock);
+
+        timedWorkshop.login(TIKO);
+
+        assertEquals(LocalDateTime.of(2026, 12, 7, 7, 45, 37), timedWorkshop.events().get(0).timestamp());
     }
 }
