@@ -1,36 +1,53 @@
 package sockmatch;
 
+import java.util.List;
+import java.util.Objects;
+import java.util.function.Function;
+import java.util.function.ToIntFunction;
+
 public final class SockMatcher {
 
-    private static final int PATTERN_WEIGHT = 25;
-    private static final int COLOR_WEIGHT = 20;
-    private static final int MATERIAL_WEIGHT = 20;
-    private static final int SIZE_WEIGHT = 20;
-    private static final int SIZE_PENALTY_PER_POINT = 4;
-    private static final int WARMTH_WEIGHT = 15;
-    private static final int WARMTH_PENALTY_PER_POINT = 3;
     private static final int PERFECT_MATCH_SCORE = 100;
+
+    private static final List<CompatibilityRule> RULES = List.of(
+            exactMatch(Sock::pattern, 25),
+            exactMatch(Sock::color, 20),
+            exactMatch(Sock::material, 20),
+            numericProximity(Sock::size, 20, 4),
+            numericProximity(Sock::warmth, 15, 3)
+    );
 
     private SockMatcher() {
     }
 
+    public static boolean isPair(Sock a, Sock b) {
+        if (a == null || b == null) {
+            return false;
+        }
+        return computeCompatibilityScore(a, b) == PERFECT_MATCH_SCORE;
+    }
+
     private static int computeCompatibilityScore(Sock a, Sock b) {
         int score = 0;
-
-        boolean samePattern = a.pattern().equals(b.pattern());
-        boolean sameColor = a.color().equals(b.color());
-        boolean sameMaterial = a.material().equals(b.material());
-
-        score += samePattern ? PATTERN_WEIGHT : 0;
-        score += sameColor ? COLOR_WEIGHT : 0;
-        score += sameMaterial ? MATERIAL_WEIGHT : 0;
-        score += Math.max(0, SIZE_WEIGHT - Math.abs(a.size() - b.size()) * SIZE_PENALTY_PER_POINT);
-        score += Math.max(0, WARMTH_WEIGHT - Math.abs(a.warmth() - b.warmth()) * WARMTH_PENALTY_PER_POINT);
-
+        for (CompatibilityRule rule : RULES) {
+            score += rule.score(a, b);
+        }
         return score;
     }
 
-    public static boolean isPair(Sock a, Sock b) {
-        return computeCompatibilityScore(a, b) == PERFECT_MATCH_SCORE;
+    private static CompatibilityRule exactMatch(Function<Sock, String> field, int weight) {
+        return (a, b) -> Objects.equals(field.apply(a), field.apply(b)) ? weight : 0;
+    }
+
+    private static CompatibilityRule numericProximity(ToIntFunction<Sock> field, int weight, int penaltyPerPoint) {
+        return (a, b) -> {
+            int difference = Math.abs(field.applyAsInt(a) - field.applyAsInt(b));
+            return Math.max(0, weight - difference * penaltyPerPoint);
+        };
+    }
+
+    @FunctionalInterface
+    private interface CompatibilityRule {
+        int score(Sock a, Sock b);
     }
 }
