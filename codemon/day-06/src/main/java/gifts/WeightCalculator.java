@@ -1,19 +1,18 @@
 package gifts;
 
+import java.util.Arrays;
+
 public final class WeightCalculator {
 
     private WeightCalculator() {
     }
 
     public static double averageWeight(int[] weights) {
-        if (weights == null || weights.length == 0) {
+        if (weights == null) {
             return 0.0;
         }
-
-        int sum = 0;
-        for (int weight : weights) {
-            sum += weight;
-        }
-        return (double) sum / weights.length;
+        return Arrays.stream(weights)
+                .average()
+                .orElse(0.0);
     }
 }
