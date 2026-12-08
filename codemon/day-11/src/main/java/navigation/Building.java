@@ -2,6 +2,12 @@ package navigation;
 
 public final class Building {
 
+    private static final String ELF_MARKER = "🧝";
+    private static final int NORMAL_UP = 1;
+    private static final int NORMAL_DOWN = -1;
+    private static final int ELF_UP = -2;
+    private static final int ELF_DOWN = 3;
+
     private Building() {
     }
 
@@ -10,19 +16,17 @@ public final class Building {
             return 0;
         }
 
-        boolean elfMode = signalStream.contains("🧝");
-        int upValue = elfMode ? -2 : 1;
-        int downValue = elfMode ? 3 : -1;
+        boolean elfMode = signalStream.contains(ELF_MARKER);
+        return signalStream.chars()
+                .map(signal -> floorDelta((char) signal, elfMode))
+                .sum();
+    }
 
-        int floor = 0;
-        for (int i = 0; i < signalStream.length(); i++) {
-            char signal = signalStream.charAt(i);
-            if (signal == '(') {
-                floor += upValue;
-            } else if (signal == ')') {
-                floor += downValue;
-            }
-        }
-        return floor;
+    private static int floorDelta(char signal, boolean elfMode) {
+        return switch (signal) {
+            case '(' -> elfMode ? ELF_UP : NORMAL_UP;
+            case ')' -> elfMode ? ELF_DOWN : NORMAL_DOWN;
+            default -> 0;
+        };
     }
 }
