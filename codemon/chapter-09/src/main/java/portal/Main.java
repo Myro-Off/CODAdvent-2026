@@ -7,6 +7,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.logging.Level;
 import java.util.logging.Logger;
+import java.util.stream.Collectors;
 
 public class Main {
 
@@ -16,13 +17,10 @@ public class Main {
         List<String> lines = readLines("/measures");
         Map<ZoneState, Integer> counts = PortalDetector.countStates(lines);
 
-        StringBuilder report = new StringBuilder();
-        for (Map.Entry<ZoneState, Integer> entry : counts.entrySet()) {
-            report.append(entry.getKey().label())
-                    .append(": ")
-                    .append(entry.getValue())
-                    .append('\n');
-        }
+        String report = counts.entrySet().stream()
+                .map(entry -> entry.getKey().label() + ": " + entry.getValue())
+                .collect(Collectors.joining("\n"));
+
         LOGGER.log(Level.INFO, "\n{0}", report);
     }
 

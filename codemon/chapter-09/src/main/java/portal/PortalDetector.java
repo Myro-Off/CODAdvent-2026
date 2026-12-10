@@ -1,5 +1,6 @@
 package portal;
 
+import java.util.Arrays;
 import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
@@ -39,15 +40,11 @@ public final class PortalDetector {
 
     public static Map<ZoneState, Integer> countStates(List<String> lines) {
         Map<ZoneState, Integer> counts = new EnumMap<>(ZoneState.class);
-        for (ZoneState state : ZoneState.values()) {
-            counts.put(state, 0);
-        }
-        for (String line : lines) {
-            if (!line.isBlank()) {
-                ZoneState state = parseAndDetect(line);
-                counts.put(state, counts.get(state) + 1);
-            }
-        }
+        Arrays.stream(ZoneState.values()).forEach(state -> counts.put(state, 0));
+        lines.stream()
+                .filter(line -> !line.isBlank())
+                .map(PortalDetector::parseAndDetect)
+                .forEach(state -> counts.merge(state, 1, Integer::sum));
         return counts;
     }
 }
